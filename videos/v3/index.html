@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>r-santé V3</title>
+<style>
+:root{
+  --teal:#0F766E; --teal-d:#115E59; --teal-50:#F0FDFA; --teal-100:#CCFBF1;
+  --bg:#F8FAFC; --surface:#FFFFFF; --border:#E2E8F0;
+  --orange:#F97316; --orange-50:#FFF7ED; --red:#DC2626; --red-50:#FEF2F2;
+  --ink:#0F172A; --muted:#64748B; --green:#16A34A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:'Noto Sans',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(110px)}
+#b1{width:760px;height:760px;left:-260px;top:-200px;background:rgba(15,118,110,.20)}
+#b2{width:640px;height:640px;right:-240px;top:520px;background:rgba(249,115,22,.16)}
+#b3{width:720px;height:720px;left:-120px;bottom:-300px;background:rgba(15,118,110,.14)}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.f{fill:currentColor;stroke:none}
+
+/* logo */
+.logo{width:220px;height:220px;border-radius:56px;background:linear-gradient(145deg,#14968B,var(--teal) 55%,var(--teal-d));box-shadow:0 30px 60px -20px rgba(15,118,110,.55);position:relative;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.logo svg{width:130px;height:130px}
+.logo .dot{position:absolute;right:24px;top:24px;width:40px;height:40px;border-radius:50%;background:var(--orange);border:6px solid #fff}
+.word{font-weight:800;font-size:132px;letter-spacing:-3px;line-height:1;margin-top:56px;text-align:center}
+.word .r{color:var(--orange)} .word .s{color:var(--teal)}
+.tag{font-size:40px;color:var(--muted);text-align:center;margin-top:26px;font-weight:500}
+#intro,#outro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-bottom:120px}
+#intro{opacity:1} #outro{opacity:1}
+#outro > *{opacity:0}
+.pill{margin-top:56px;border:3px solid var(--teal);color:var(--teal);font-weight:800;letter-spacing:4px;font-size:30px;padding:20px 44px;border-radius:999px}
+.made{margin-top:34px;font-size:30px;color:var(--muted);display:flex;gap:14px;align-items:center}
+.flag{display:inline-flex;width:42px;height:28px;border-radius:4px;overflow:hidden;position:relative}
+.flag i{flex:1}
+.flag b{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);color:#00853F;font-size:16px;line-height:1}
+
+/* captions */
+.cap{position:absolute;left:60px;right:60px;top:150px;text-align:center;opacity:0}
+.cap .n{font-size:32px;font-weight:800;color:var(--teal);letter-spacing:6px}
+.cap h2{margin:14px 0 0;font-size:70px;font-weight:800;letter-spacing:-1.5px;line-height:1.08}
+.cap p{margin:18px 0 0;font-size:34px;color:var(--muted);font-weight:500}
+
+/* phone */
+#phone{position:absolute;left:50%;top:470px;width:640px;height:1330px;margin-left:-320px;border-radius:98px;background:#fff;border:2px solid #DCE3EA;box-shadow:0 60px 120px -40px rgba(15,23,42,.35),0 0 0 10px rgba(255,255,255,.6);opacity:0}
+#phone .screen{position:absolute;left:14px;top:14px;width:608px;height:1298px;border-radius:84px;overflow:hidden;background:var(--bg)}
+#phone .island{position:absolute;left:50%;top:22px;width:170px;height:48px;margin-left:-85px;border-radius:30px;background:#0B1220;z-index:50}
+.app{position:absolute;left:0;top:0;width:390px;height:830px;transform:scale(1.5590);transform-origin:0 0;overflow:hidden;background:var(--bg);font-size:13px}
+
+/* status bar */
+#statusbar{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:700;font-size:15px;z-index:40}
+#statusbar .ic{display:flex;gap:5px;align-items:center}
+.bars{display:flex;gap:2px;align-items:flex-end;height:11px}.bars i{width:3px;background:var(--ink);border-radius:1px}
+.batt{width:24px;height:11px;border:1.5px solid var(--ink);border-radius:3px;padding:1px}.batt i{display:block;height:100%;width:75%;background:var(--ink);border-radius:1px}
+
+/* map */
+#mapwrap{position:absolute;inset:0;transform-origin:232px 293px}
+#mapsvg{position:absolute;inset:0}
+.mk{position:absolute;width:30px;height:38px;margin-left:-15px;margin-top:-38px;transform-origin:15px 38px;opacity:0}
+.mk .pin{position:absolute;left:1px;top:0;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--teal);border:2.5px solid #fff;box-shadow:0 4px 10px rgba(15,23,42,.25)}
+.mk svg{position:absolute;left:8px;top:7px;width:14px;height:14px;color:#fff}
+.mk.ph .pin{background:var(--orange)}
+.mk .lbl{position:absolute;left:30px;top:3px;white-space:nowrap;background:#fff;border-radius:7px;padding:2px 7px;font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(15,23,42,.15);opacity:0}
+#me{position:absolute;left:195px;top:350px;width:0;height:0;opacity:0}
+#me .core{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.3)}
+#me .halo{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:rgba(37,99,235,.35)}
+#arrow{position:absolute;left:0;top:0;width:26px;height:26px;offset-path:path('M195 350 V280 H270 V236');offset-rotate:auto;offset-anchor:center;offset-distance:0%;opacity:0}
+#arrow .c{width:26px;height:26px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;color:#fff}
+#routesvg{position:absolute;inset:0;overflow:visible}
+
+/* top bar */
+#topbar{position:absolute;left:0;right:0;top:48px;z-index:10}
+#search{margin:0 14px;height:46px;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.10);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--muted);font-size:13.5px}
+#search svg{font-size:18px;color:var(--ink)}
+#search .av{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--teal-100);color:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+#chips{position:absolute;left:14px;top:56px;display:flex;gap:7px;white-space:nowrap}
+.chip{height:32px;border-radius:999px;background:#fff;border:1px solid var(--border);padding:0 12px;display:flex;align-items:center;gap:5px;font-weight:600;font-size:12.5px;color:var(--ink);box-shadow:0 2px 6px rgba(15,23,42,.06)}
+.chip svg{font-size:14px}
+#pharmahead{position:absolute;left:14px;right:14px;top:56px;height:44px;border-radius:12px;background:var(--orange-50);border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;padding:0 12px;opacity:0}
+#pharmahead .mo{width:28px;height:28px;border-radius:8px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+#pharmahead b{font-size:13px;display:block}#pharmahead span{font-size:11px;color:var(--muted)}
+
+#sos-btn{position:absolute;right:14px;top:404px;width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -4px rgba(220,38,38,.55);border:3px solid #fff;z-index:12;opacity:0}
+
+/* bottom sheet */
+#sheet{position:absolute;left:0;right:0;top:470px;height:300px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.10);z-index:11;translate:0 360px;overflow:hidden}
+#sheet .handle{width:40px;height:5px;border-radius:5px;background:#CBD5E1;margin:8px auto 0}
+.lists{position:absolute;left:0;right:0;top:18px;bottom:0;overflow:hidden}
+.list{position:absolute;left:0;right:0;top:0;bottom:0;opacity:0}
+#l-all{opacity:1}
+.lh{display:flex;justify-content:space-between;align-items:baseline;padding:4px 18px 8px}
+.lh b{font-size:16px}.lh span{font-size:12px;color:var(--muted);font-weight:600}
+.rows{position:absolute;left:0;right:0;top:36px}
+.row{display:flex;align-items:center;gap:12px;padding:9px 18px;height:64px;background:#fff}
+.row .ico{width:42px;height:42px;border-radius:12px;background:var(--teal-50);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.row .ico.o{background:var(--orange-50);color:var(--orange)}
+.row .ico.r{background:var(--red-50);color:var(--red)}
+.row .tx{flex:1;min-width:0}
+.row .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sb{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rt{text-align:right;flex:none}
+.row .ds{font-weight:800;font-size:13px}
+.row .st{font-size:10.5px;font-weight:700;margin-top:3px}
+.st.g{color:var(--green)} .st.o{color:var(--orange)} .st.r{color:var(--red)}
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
+.badge.r{background:var(--red-50);color:var(--red)} .badge.o{background:var(--orange-50);color:#C2410C}
+
+/* tab bar */
+#tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px;z-index:13}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#94A3B8;width:80px}
+.tab svg{font-size:21px}
+#t-map{color:var(--teal)}
+
+/* nav */
+#nav-top{position:absolute;left:12px;right:12px;top:50px;height:84px;border-radius:18px;background:var(--teal);color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;z-index:20;translate:0 -170px;box-shadow:0 10px 24px -8px rgba(15,118,110,.6)}
+#nav-top .tu{width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+#nav-top .s{position:absolute;left:80px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+#nav-top .s b{font-size:22px} #nav-top .s span{font-size:13px;opacity:.9;margin-top:2px}
+#nav-top .s2{opacity:0}
+#nav-bot{position:absolute;left:0;right:0;bottom:0;height:190px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.12);z-index:20;padding:18px 18px;translate:0 260px}
+#nav-bot .eta{display:flex;align-items:baseline;gap:10px}
+#nav-bot .eta b{font-size:28px;color:var(--teal)} #nav-bot .eta span{color:var(--muted);font-size:13px;font-weight:600}
+#nav-bot .dest{font-size:13px;font-weight:700;margin-top:2px}
+.seg{display:flex;background:#F1F5F9;border-radius:10px;padding:3px;margin-top:12px;width:190px}
+.seg div{flex:1;text-align:center;font-size:12px;font-weight:700;padding:6px 0;border-radius:8px;color:var(--muted)}
+.seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+#nav-start{position:absolute;right:18px;top:68px;width:130px;height:46px;border-radius:12px;background:var(--teal);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* fiche */
+#fiche{position:absolute;inset:0;background:var(--bg);z-index:25;translate:0 830px;overflow:hidden}
+#fiche-body{position:absolute;left:0;right:0;top:0}
+.hero{height:200px;background:linear-gradient(160deg,var(--teal-100),#E6F6F3 60%,#FFF1E6);position:relative;display:flex;align-items:center;justify-content:center;color:var(--teal)}
+.hero .big{font-size:84px;opacity:.9}
+.hero .bk{position:absolute;left:16px;top:52px;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;margin:0 14px;padding:16px}
+.fc{margin-top:-34px;position:relative}
+.fc h3{margin:0;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.fc .ad{color:var(--muted);font-size:12.5px;margin-top:3px}
+.open{display:inline-flex;align-items:center;gap:5px;margin-top:9px;background:#F0FDF4;color:var(--green);font-weight:700;font-size:11.5px;padding:4px 9px;border-radius:999px}
+.open i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts div{flex:1;border:1px solid var(--border);border-radius:12px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--teal)}
+.acts svg{font-size:18px}
+.sec{margin:16px 14px 0}
+.sec h4{margin:0 0 8px;font-size:14.5px;font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag2{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--teal-50);color:var(--teal)}
+.tag3{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;gap:4px}
+.tag3 svg{color:var(--green);font-size:13px;stroke-width:3}
+.prices{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.prices div{display:flex;justify-content:space-between;padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
+.prices div:first-child{border-top:0}
+.prices b{color:var(--teal)}
+.note{font-size:10.5px;color:var(--muted);margin-top:6px}
+#fiche-bar{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;border-top:1px solid var(--border);display:flex;gap:10px;padding:12px 14px 22px}
+#fiche-bar div{border-radius:13px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;font-size:14px}
+#f-go{width:120px;border:2px solid var(--teal);color:var(--teal)}
+#f-rdv{flex:1;background:var(--teal);color:#fff}
+
+/* rdv */
+#rdv{position:absolute;inset:0;background:var(--bg);z-index:30;translate:390px 0}
+.hd{position:absolute;left:0;right:0;top:44px;height:62px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid var(--border)}
+.hd .bk2{width:34px;height:34px;border-radius:50%;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:17px}
+.hd b{font-size:16px;display:block}.hd span{font-size:11.5px;color:var(--muted)}
+.fm{position:absolute;left:16px;right:16px}
+.lab{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+.opts{display:flex;gap:7px}
+.opt{border:1.5px solid var(--border);background:#fff;border-radius:12px;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--ink)}
+.opt.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.day{width:80px;height:58px}.day small{font-size:10.5px;font-weight:600;opacity:.75}.day b{font-size:15px}
+.mom{flex:1;height:42px}
+.inp{height:46px;background:#fff;border:1.5px solid var(--border);border-radius:12px;display:flex;align-items:center;padding:0 13px;font-size:14px;gap:8px;position:relative}
+.inp .ph{color:#94A3B8}
+.inp .pre{font-weight:700;display:flex;align-items:center;gap:6px;padding-right:8px;border-right:1px solid var(--border)}
+.inp .pre .flag{width:20px;height:14px;border-radius:2px}
+.inp .pre .flag b{font-size:8px}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--teal);margin-left:1px;opacity:0;vertical-align:middle}
+#rdv-send{position:absolute;left:16px;right:16px;bottom:26px;height:52px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+#sent{position:absolute;inset:0;background:#fff;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 34px;text-align:center;opacity:0}
+#sent .ck{width:86px;height:86px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px}
+#sent .ck svg{stroke-width:3}
+#sent h3{font-size:22px;margin:22px 0 8px;font-weight:800}
+#sent p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+#sent .sm{margin-top:18px;font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-50);padding:8px 14px;border-radius:999px}
+
+/* sos */
+#dim{position:absolute;inset:0;background:rgba(15,23,42,.32);z-index:36;opacity:0}
+#sossheet{position:absolute;left:0;right:0;bottom:0;height:470px;background:#fff;border-radius:24px 24px 0 0;z-index:37;padding:12px 16px;translate:0 480px}
+#sossheet .handle{width:40px;height:5px;border-radius:5px;background:#CBD5E1;margin:0 auto 12px}
+#sossheet h3{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+#sossheet h3 svg{color:var(--red)}
+#sossheet .sub{color:var(--muted);font-size:12px;margin:3px 0 14px}
+.sb1{height:58px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:800;font-size:15px;margin-bottom:9px;position:relative}
+.sb1 svg{font-size:20px}
+.sb1 .num{margin-left:auto;font-size:18px}
+#sos-samu{background:var(--red);color:#fff}
+#sos-samu .l2{position:absolute;left:48px;opacity:0}
+#sos-fire{border:2px solid var(--red);color:var(--red)}
+#sos-loc{border:2px solid var(--teal);color:var(--teal);height:64px}
+#sos-loc small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.near{margin-top:12px;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.near .ico{width:38px;height:38px;border-radius:10px;background:var(--red-50);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:18px}
+.near .go{margin-left:auto;background:var(--teal);color:#fff;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px}
+
+/* notif */
+#notif,#notif2{position:absolute;left:10px;right:10px;top:48px;background:rgba(255,255,255,.97);border-radius:18px;box-shadow:0 12px 30px -6px rgba(15,23,42,.28);display:flex;gap:11px;padding:12px 14px;z-index:45;translate:0 -150px;border:1px solid var(--border)}
+#notif .ai,#notif2 .ai{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#14968B,var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+#notif .t1,#notif2 .t1{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+#notif b,#notif2 b{font-size:14px;display:block;margin-top:1px}
+#notif .t3,#notif2 .t3{font-size:12.5px;color:var(--ink);margin-top:1px}
+
+/* finger */
+#finger{position:absolute;left:0;top:0;width:0;height:0;z-index:60;opacity:0}
+#finger .dot{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:rgba(15,23,42,.20);border:3px solid rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(15,23,42,.30)}
+#finger .ripple{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;border:3px solid var(--teal);opacity:0}
+
+/* r-santé Pro (clinique) */
+#pro{position:absolute;inset:0;z-index:39;opacity:0}
+#lock{position:absolute;inset:0;background:linear-gradient(170deg,#D5F0EC,#EEF7F5 45%,#FFEBDC);text-align:center}
+.lk-time{margin-top:92px;font-size:76px;font-weight:600;letter-spacing:-2px;color:var(--ink);line-height:1}
+.lk-date{font-size:15px;font-weight:600;color:var(--muted);margin-top:6px}
+.pn{position:absolute;left:12px;right:12px;top:250px;background:rgba(255,255,255,.96);border-radius:20px;padding:12px 14px 13px;text-align:left;box-shadow:0 14px 30px -10px rgba(15,23,42,.30);border:1px solid var(--border);opacity:0}
+.pn-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.pn-ic{width:26px;height:26px;border-radius:7px;background:linear-gradient(145deg,#14968B,var(--teal));display:flex;align-items:center;justify-content:center}
+.pn-t{margin-left:auto}
+.pn-bw{position:relative;width:26px;height:26px;border-radius:50%;background:var(--orange-50);color:var(--orange);display:flex;align-items:center;justify-content:center;font-size:15px}
+#pn-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--orange);opacity:0}
+#pn-bell{transform-origin:50% 15%}
+.pn > b{display:block;font-size:15px;margin-top:8px}
+.pn-d{font-size:13px;margin-top:2px}
+.pn-rem{display:flex;align-items:center;gap:6px;margin-top:10px;background:var(--orange-50);color:#C2410C;font-weight:700;font-size:11.5px;padding:6px 10px;border-radius:10px;opacity:0}
+#pn-cnt{margin-left:auto;background:var(--orange);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;opacity:0}
+#proapp{position:absolute;inset:0;background:var(--bg);translate:0 830px}
+.pa-hd{position:absolute;left:0;right:0;top:44px;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#fff;border-bottom:1px solid var(--border)}
+.pa-br{font-weight:800;font-size:22px;letter-spacing:-.5px}.pa-br .r{color:var(--orange)}.pa-br .s{color:var(--teal)}
+.pa-br small{font-size:12px;color:var(--muted);margin-left:4px;letter-spacing:0}
+.pa-hd span{font-size:11.5px;color:var(--muted)}
+.pa-bell{position:relative;width:38px;height:38px;border-radius:50%;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:18px}
+.pa-bell i{position:absolute;right:-2px;top:-2px;background:var(--orange);color:#fff;font-style:normal;font-weight:800;font-size:10px;border-radius:999px;padding:1px 6px;border:2px solid #fff}
+.pa-tabs{position:absolute;left:16px;top:124px;display:flex;gap:7px}
+.pa-tabs div{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);color:var(--muted)}
+.pa-tabs .on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pa-card{position:absolute;left:14px;right:14px;top:172px;background:#fff;border:2px solid var(--teal);border-radius:18px;padding:14px;box-shadow:0 12px 26px -12px rgba(15,118,110,.45);height:252px}
+.pa-top{display:flex;align-items:center;gap:10px}
+.pa-top .av,.pa-old .av{width:42px;height:42px;border-radius:50%;background:var(--teal-100);color:var(--teal);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.pa-top b{font-size:16px;display:block}.pa-top span{font-size:12px;color:var(--muted)}
+.pa-top .new{margin-left:auto;background:var(--orange);color:#fff;font-weight:800;font-size:10.5px;padding:3px 9px;border-radius:999px}
+.pa-info{display:flex;gap:6px;margin-top:12px}
+.pa-info div{background:#F1F5F9;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+.pa-info svg{color:var(--teal);font-size:14px}
+#pa-btns{margin-top:14px}
+#pa-ok{height:48px;border-radius:13px;background:var(--teal);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pa-row{display:flex;gap:8px;margin-top:8px}
+.pa-row div{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13.5px}
+.pa-row .no{color:var(--muted)}
+#pa-done{position:absolute;left:14px;right:14px;top:132px;height:52px;border-radius:13px;background:#F0FDF4;color:var(--green);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;opacity:0}
+.pa-sect{position:absolute;left:18px;top:444px;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.pa-old{position:absolute;left:14px;right:14px;height:62px;background:#fff;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 12px}
+.pa-old:nth-of-type(1){}
+.pa-old .av{width:36px;height:36px;font-size:12.5px;background:#F1F5F9;color:var(--muted)}
+.pa-old b{font-size:13.5px;display:block}.pa-old span{font-size:11px;color:var(--muted)}
+.pa-old em{margin-left:auto;font-style:normal;color:var(--green);background:#F0FDF4;font-weight:800;font-size:11px;padding:4px 9px;border-radius:999px}
+.pa-tab{position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding-top:8px}
+.pa-tab div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:#94A3B8;width:80px}
+.pa-tab svg{font-size:21px}.pa-tab .on{color:var(--teal)}
+
+/* ===== V2 ===== */
+#v2pill{margin-top:44px;background:var(--orange-50);border-color:var(--orange);color:#C2410C}
+.v2l{position:absolute;inset:0;z-index:38}
+#plock{background:linear-gradient(170deg,#D5F0EC,#EEF7F5 45%,#FFEBDC);text-align:center;opacity:0}
+#wa{background:#EFEAE2;translate:0 830px}
+.wa-hd{position:absolute;left:0;right:0;top:0;height:104px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:44px 14px 0;z-index:2}
+.wa-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#14968B,var(--teal));display:flex;align-items:center;justify-content:center}
+.wa-hd b{font-size:15.5px;display:flex;align-items:center;gap:5px}.wa-hd span{font-size:11.5px;color:var(--muted)}
+.vf{width:15px;height:15px;border-radius:50%;background:#25D366;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+#wa-view{position:absolute;left:0;right:0;top:104px;bottom:62px;overflow:hidden}
+#wa-col{position:absolute;left:0;right:0;top:0;padding:10px 12px}
+.wa-day{margin:4px auto 10px;width:max-content;background:#fff;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--muted);box-shadow:0 1px 1px rgba(15,23,42,.08)}
+.wa-day,#wa-col .msg,.qrs{opacity:0}
+#wa-col .wa-day:first-child{opacity:1}
+.msg{max-width:300px;border-radius:12px;padding:8px 10px 6px;font-size:13.5px;line-height:1.4;margin-bottom:8px;box-shadow:0 1px 1px rgba(15,23,42,.10);position:relative}
+.msg.in{background:#fff;border-top-left-radius:3px;transform-origin:0 0}
+.msg.out{background:#D9FDD3;margin-left:auto;border-top-right-radius:3px;width:max-content;transform-origin:100% 0}
+.msg .mt{font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:14px}
+.msg .ml{display:flex;align-items:center;gap:7px;margin-top:2px}
+.msg .ml svg{color:var(--teal)}
+.msg .tm{text-align:right;font-size:10px;color:var(--muted);margin-top:2px;display:flex;justify-content:flex-end;align-items:center;gap:3px}
+.dc{color:#34B7F1;font-size:13px}
+.cta{margin:6px -10px -6px;border-top:1px solid #E9EDEF;padding:9px 0;text-align:center;color:#0F766E;font-weight:700;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:0 0 12px 12px}
+.cta + .cta{margin-top:6px}
+.qrs{max-width:300px;display:flex;flex-direction:column;gap:5px;margin:-3px 0 10px}
+.qr{background:#fff;border-radius:10px;padding:9px;text-align:center;color:#0F766E;font-weight:700;font-size:13.5px;display:flex;justify-content:center;align-items:center;gap:6px;box-shadow:0 1px 1px rgba(15,23,42,.10)}
+.wa-in{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:8px;padding:0 10px 10px}
+.wa-in div{flex:1;height:42px;border-radius:21px;background:#fff;display:flex;align-items:center;padding:0 16px;color:#94A3B8;font-size:14px}
+.wa-in span{width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+#wn,#bn{top:250px}
+#blood{background:var(--bg);translate:0 830px}
+.bl-hero{height:190px;background:linear-gradient(160deg,#FEE2E2,#FFF1F2 60%,#FFF7ED);position:relative;display:flex;align-items:center;justify-content:center;color:var(--red)}
+.bl-big{font-size:78px}
+.bl-hero .bk{position:absolute;left:16px;top:52px;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,42,.12)}
+.bt{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.bt div{height:52px;border-radius:12px;background:#fff;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#94A3B8}
+.bt small{font-size:9.5px;font-weight:700}
+.bt .u{background:var(--red);border-color:var(--red);color:#fff}
+.bt .h{background:var(--red-50);border-color:#FECACA;color:var(--red)}
+.bt .m{background:var(--orange-50);border-color:#FED7AA;color:#C2410C}
+.prog{height:10px;border-radius:10px;background:#E2E8F0;overflow:hidden}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,#F87171,var(--red));border-radius:10px}
+.bl-bar{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;border-top:1px solid var(--border);padding:12px 14px 22px}
+#bl-go{height:52px;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+#dim2{background:rgba(15,23,42,.32);opacity:0}
+#slot{top:auto;height:500px;background:#fff;border-radius:24px 24px 0 0;padding:12px 16px;translate:0 510px}
+#slot .handle{width:40px;height:5px;border-radius:5px;background:#CBD5E1;margin:0 auto 12px}
+#slot h3{margin:0;font-size:19px;font-weight:800}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tgrid .opt{height:42px;font-size:14px}
+.tip{margin-top:14px;background:var(--teal-50);color:var(--teal-d);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.tip svg{font-size:16px;flex:none}
+#sl-ok{position:absolute;left:16px;right:16px;bottom:26px;height:52px;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+#thanks{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 30px;text-align:center;opacity:0}
+.th-ic{width:90px;height:90px;border-radius:50%;background:var(--red-50);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:48px}
+#thanks h3{font-size:23px;margin:20px 0 8px;font-weight:800}
+#thanks p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+.th-prog{width:100%;margin-top:22px}
+.th-prog .prog div{width:43%}
+.th-n{position:relative;height:20px;margin-top:8px;font-size:12px;font-weight:700}
+.th-n span{position:absolute;left:0;right:0}
+#th-b{opacity:0;color:var(--red)}
+#th-go{margin-top:26px;width:100%;height:50px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.th-sh{margin-top:9px;width:100%;height:46px;border-radius:14px;border:2px solid var(--border);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+#profile{background:var(--bg);translate:390px 0}
+.pf-hd{position:absolute;left:0;right:0;top:0;height:150px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:44px 18px 0}
+.pf-av{width:60px;height:60px;border-radius:50%;background:var(--teal-100);color:var(--teal);font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center}
+.pf-hd b{font-size:19px;display:block}.pf-hd span{font-size:12.5px;color:var(--muted)}
+.pf-grp{position:absolute;left:14px;right:14px;top:166px;height:86px;border-radius:18px;background:linear-gradient(135deg,#FEF2F2,#FFF7ED);border:1px solid #FECACA;display:flex;align-items:center;gap:14px;padding:0 16px}
+.pf-drop{width:50px;height:50px;border-radius:14px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.pf-grp span{font-size:12px;color:var(--muted);font-weight:600;display:block}.pf-grp b{font-size:30px;font-weight:800;color:var(--red);line-height:1.1}
+.pf-st{margin-left:auto;text-align:center;background:#fff;border-radius:12px;padding:6px 14px}
+.pf-st b{font-size:22px;color:var(--ink)}.pf-st span{font-size:11px}
+.pf-next{position:absolute;left:14px;right:14px;top:262px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--teal-d)}
+.pf-sec{position:absolute;left:18px;top:300px;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.pf-list{position:absolute;left:14px;right:14px;top:324px;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.pf-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--border)}
+.pf-row:first-child{border-top:0}
+.pf-row b{font-size:13.5px;display:block}.pf-row span{font-size:11.5px;color:var(--muted)}
+.pf-row > div:nth-child(2){flex:1}
+.pf-ri{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.pf-ri.r{background:var(--red-50);color:var(--red)}.pf-ri.g{background:#DCFCE7;color:#16A34A}.pf-ri.t{background:var(--teal-50);color:var(--teal)}
+.tg{width:46px;height:28px;border-radius:14px;background:#CBD5E1;position:relative;flex:none}
+.tg i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3)}
+.tg.on{background:var(--teal)}.tg.on i{left:21px}
+
+/* ===== V3 ===== */
+#stock{position:absolute;inset:0;background:var(--bg);translate:0 830px}
+.st-t{position:absolute;left:18px;top:122px}.st-t b{font-size:20px;display:block}.st-t span{font-size:11.5px;color:var(--muted)}
+.st-s{position:absolute;left:14px;right:14px;top:176px;height:42px;border-radius:12px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;color:#94A3B8;font-size:13px}
+.st-l{position:absolute;left:14px;right:14px;top:230px;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.sr{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--border);height:68px}
+.sr:first-child{border-top:0}
+.sr > div:first-child{flex:1;min-width:0}.sr b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr span{font-size:10.5px;color:var(--muted)}
+.seg3{display:flex;background:#F1F5F9;border-radius:10px;padding:3px;gap:2px;flex:none}
+.seg3 i{font-style:normal;font-size:11px;font-weight:800;padding:6px 7px;border-radius:8px;color:#94A3B8}
+.seg3 .g.on{background:#16A34A;color:#fff}.seg3 .o.on{background:#F97316;color:#fff}.seg3 .x.on{background:#94A3B8;color:#fff}
+.toast{position:absolute;left:20px;right:20px;bottom:80px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center;opacity:0}
+.toast svg{font-size:16px;color:#4ADE80;flex:none}
+#toast2 svg{color:#FDBA74}
+#ms{background:#fff;opacity:0}
+.ms-hd{position:absolute;left:0;right:0;top:44px;height:64px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.ms-hd .inp{flex:1;border-color:var(--teal)}
+.ms-cam{position:absolute;left:14px;right:14px;top:118px;height:66px;border-radius:16px;background:linear-gradient(135deg,var(--teal-50),#FFF7ED);border:1px solid var(--teal-100);display:flex;align-items:center;gap:12px;padding:0 14px}
+.ms-cam .ci{width:42px;height:42px;border-radius:12px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px}
+.ms-cam b{font-size:14px;display:block}.ms-cam span{font-size:11.5px;color:var(--muted)}
+#ms-recent,#ms-sug{position:absolute;left:0;right:0;top:200px}
+#ms-sug .sgx{opacity:0}
+.ms-lab{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:0 18px 6px}
+.sg{display:flex;align-items:center;gap:12px;padding:12px 18px;font-size:14px;border-bottom:1px solid #F1F5F9;background:#fff}
+.sg svg{color:#94A3B8;font-size:18px;flex:none}
+.sgx svg{color:var(--teal)}
+.sg span{display:block;font-size:11.5px;color:var(--muted)}
+#ms-sug .ms-lab{opacity:0}
+.mr{pointer-events:none;opacity:0}
+.mk.st.g .pin{background:#16A34A}.mk.st.o .pin{background:#F97316}.mk.st.x .pin{background:#94A3B8}
+.mr-hd{position:absolute;left:12px;right:12px;top:48px;height:58px;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.10);display:flex;align-items:center;gap:10px;padding:0 10px}
+.mr-hd b{font-size:15px;display:block}.mr-hd span{font-size:11.5px;color:var(--muted)}
+.legend{position:absolute;left:12px;top:114px;display:flex;gap:6px}
+.legend span{background:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(15,23,42,.08)}
+.legend i{width:9px;height:9px;border-radius:50%}
+.legend i.g{background:#16A34A}.legend i.o{background:#F97316}.legend i.x{background:#94A3B8}
+.mr-sheet{position:absolute;left:0;right:0;top:470px;height:360px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(15,23,42,.10);translate:0 380px}
+.mr-sheet .handle{width:40px;height:5px;border-radius:5px;background:#CBD5E1;margin:8px auto 6px}
+.mr-sheet .rows{top:58px}
+.row .ico.g{background:#F0FDF4;color:#16A34A}.row .ico.x{background:#F1F5F9;color:#94A3B8}
+.st.x{color:#94A3B8}
+.badge.g{background:#F0FDF4;color:#16A34A}
+.oos{margin:4px 16px 0;background:#F1F5F9;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#475569;display:flex;gap:8px;align-items:center}
+.st2{position:relative;width:80px;height:16px;font-size:10.5px;font-weight:800}
+.st2 span{position:absolute;right:0}.st2 .x{color:#94A3B8}.st2 .g{color:#16A34A;opacity:0}
+#al-btn{position:absolute;left:16px;right:16px;bottom:22px;height:52px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+#al-on{position:absolute;left:16px;right:16px;bottom:22px;height:58px;border-radius:14px;background:#F0FDF4;border:1.5px solid #BBF7D0;color:#16A34A;display:flex;align-items:center;gap:12px;padding:0 16px;opacity:0}
+#al-on svg{font-size:22px;transform-origin:50% 15%}#al-on b{font-size:14px;display:block}#al-on span{font-size:11.5px;color:#15803D}
+#cam{background:linear-gradient(160deg,#EFE8DC,#E4D9C6);opacity:0}
+.paper{position:absolute;left:52px;top:150px;width:286px;height:420px;background:#fff;border-radius:6px;box-shadow:0 18px 40px -12px rgba(60,40,10,.35);rotate:-2deg;padding:20px 20px;color:#1E293B}
+.pp-h b{font-size:15px;display:block}.pp-h span{font-size:11px;color:var(--muted)}
+.pp-h{border-bottom:1.5px solid #E2E8F0;padding-bottom:10px}
+.pp-p{font-size:11.5px;margin:10px 0 14px;color:#475569}
+.rxl{font-family:'Noto Sans';font-style:italic;font-weight:700;font-size:13.5px;color:#1E3A8A;padding:8px 8px;border-radius:8px;margin-bottom:6px}
+.rxl i{font-weight:500;font-size:11.5px;color:#334155}
+.sig{position:absolute;right:20px;bottom:20px;width:110px;height:38px}
+.frame{position:absolute;left:34px;top:130px;width:322px;height:462px}
+.frame i{position:absolute;width:34px;height:34px;border:4px solid var(--teal)}
+.frame .a{left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.frame .b{right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.frame .c{left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}.frame .d{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+#scanline{position:absolute;left:40px;right:40px;top:140px;height:4px;border-radius:4px;background:var(--teal);box-shadow:0 0 18px 4px rgba(15,118,110,.45);opacity:0}
+.cam-top{position:absolute;left:0;right:0;top:0;height:112px;background:rgba(255,255,255,.88);padding:52px 18px 0;text-align:center}
+.cam-top b{font-size:16px;display:block}.cam-top span{font-size:12px;color:var(--muted)}
+.cam-bot{position:absolute;left:0;right:0;bottom:0;height:150px;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center}
+#shutter{width:74px;height:74px;border-radius:50%;border:5px solid var(--teal);display:flex;align-items:center;justify-content:center}
+#shutter i{width:56px;height:56px;border-radius:50%;background:var(--teal)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#rx{top:auto;height:520px;background:#fff;border-radius:24px 24px 0 0;padding:12px 16px;translate:0 530px;box-shadow:0 -10px 30px rgba(15,23,42,.15)}
+#rx .handle{width:40px;height:5px;border-radius:5px;background:#CBD5E1;margin:0 auto 12px}
+#rx h3{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.rx-meds{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.rxm{background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rxm svg{color:var(--teal)}
+.rx-best{border:2px solid #16A34A;border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;background:#F0FDF4}
+.rx-best .ico{width:40px;height:40px;border-radius:11px;background:#16A34A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.rx-best b{font-size:14px;display:block}.rx-best span{font-size:11.5px;color:var(--muted)}
+.rx-best .badge{color:#16A34A}
+.tot{font-weight:800;font-size:13px;margin-top:4px}
+.rx-row{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #F1F5F9;font-size:13px}
+.rx-row span:first-of-type{color:var(--muted);font-size:12px;margin-left:auto}
+#rx-res{position:absolute;left:16px;right:16px;bottom:24px;height:52px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+#resv{background:#fff;opacity:0}
+.rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 30px;text-align:center}
+#rv-ok{opacity:0}
+.rv-ic{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px}
+.rv-ic.w{background:var(--teal-50);color:var(--teal)}.rv-ic.ok{background:#16A34A;color:#fff}
+.rv h3{font-size:22px;margin:20px 0 8px;font-weight:800}
+.rv p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+.rv-l{margin-top:14px;font-size:12px;font-weight:700;color:var(--teal-d);background:var(--teal-50);padding:8px 12px;border-radius:12px}
+.code{margin-top:20px;border:2px dashed var(--teal);border-radius:16px;padding:12px 30px}
+.code span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}.code b{font-size:34px;letter-spacing:6px;color:var(--teal)}
+#rv-go{margin-top:22px;width:100%;height:50px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/></symbol>
+    <symbol id="i-crosso" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M6 20v-7a4 4 0 0 1 4-4h9M15 5l4 4-4 4"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M18 20v-7a4 4 0 0 0-4-4H5M9 5 5 9l4 4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13M3 21h18M9.5 21v-5h5v5M12 7.5v5M9.5 10h5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17.5v.01"/></symbol>
+    <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 7-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z"/></symbol>
+    <symbol id="i-steth" viewBox="0 0 24 24"><path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="2"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/></symbol>
+    <symbol id="i-baby" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M6 21c0-5 2.5-8 6-8s6 3 6 8"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-xray" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 6v12M8 9h8M8 12h8M9 15h6"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s-6.5 7-6.5 11.5a6.5 6.5 0 0 0 13 0C18.5 10 12 3 12 3z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></symbol>
+    <symbol id="i-dchk" viewBox="0 0 24 24"><path d="M2 12.5l4 4 8-9M10 15.5l1 1 8-9"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.2 7.9l5.6 8.2" /></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10l7 3 3 7 8-17zM10 13l5-5"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 120 120"><path d="M60 108s-36-30-36-58a36 36 0 0 1 72 0c0 28-36 58-36 58z" fill="#fff"/><path d="M53 32h14v13h13v14H67v13H53V59H40V45h13z" fill="#0F766E"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="logo"><svg><use href="#i-logo"/></svg><div class="dot"></div></div>
+    <div class="word"><span class="r">r-</span><span class="s">santé</span></div>
+    <div class="pill" id="v2pill">NOUVEAUTÉS V3</div>
+  </div>
+
+  <!-- CAPTIONS -->
+  <div class="cap" id="cap0"><div class="n">V1 · V2</div><h2>Tout ce que tu connais déjà</h2><p>Carte, rendez-vous, rappels WhatsApp, don de sang.</p></div>
+  <div class="cap" id="cap1"><div class="n">01</div><h2>Cherche ton médicament</h2><p>Tape son nom, on te le trouve.</p></div>
+  <div class="cap" id="cap2"><div class="n">02</div><h2>Vois qui l'a en stock</h2><p>Disponible, stock faible ou rupture, avec le prix.</p></div>
+  <div class="cap" id="cap3"><div class="n">03</div><h2>Toute ton ordonnance d'un coup</h2><p>Prends-la en photo, on trouve la pharmacie qui a tout.</p></div>
+  <div class="cap" id="cap4"><div class="n">04</div><h2>Fais-le mettre de côté</h2><p>La pharmacie prépare ta commande, tu passes la récupérer.</p></div>
+  <div class="cap" id="cap5"><div class="n">05</div><h2>Préviens-moi quand il revient</h2><p>Rupture partout ? On t'avertit dès qu'il arrive.</p></div>
+  <div class="cap" id="cap6"><div class="n">06</div><h2>Côté pharmacie : le stock en un geste</h2><p>Le pharmacien met à jour ses médicaments en un appui.</p></div>
+
+  <!-- PHONE -->
+  <div id="phone"><div class="island"></div><div class="screen"><div class="app" id="app">
+
+    <div id="mapwrap">
+      <svg id="mapsvg" viewBox="0 0 390 830" width="390" height="830">
+        <rect width="390" height="830" fill="#E9EFEA"/>
+        <path d="M0 0H58C40 120 72 220 44 330 26 420 56 520 36 830H0Z" fill="#CFE6F1"/>
+        <g fill="#D3ECD5"><rect x="205" y="362" width="52" height="52" rx="9"/><rect x="282" y="468" width="80" height="62" rx="10"/><rect x="128" y="118" width="54" height="46" rx="9"/><rect x="85" y="540" width="70" height="50" rx="10"/></g>
+        <g stroke="#fff" stroke-linecap="round" fill="none">
+          <g stroke-width="3.5">
+            <path d="M60 145H390M60 215H390M60 245H390M60 315H390M60 390H390M60 470H390M60 570H390M60 660H390"/>
+            <path d="M155 0V830M232 0V830M300 0V830M362 0V830"/>
+          </g>
+          <g stroke-width="8">
+            <path d="M74 0C56 120 88 220 60 330 42 420 72 520 52 830"/>
+            <path d="M60 110H390M60 180H390M60 280H390M60 350H390M60 430H390M60 520H390M60 610H390"/>
+            <path d="M120 0V830M195 0V830M270 0V830M330 0V830"/>
+          </g>
+          <path d="M60 700 390 330" stroke-width="12" stroke="#FFF7E8"/>
+        </g>
+        <g fill="#94A3B8" font-family="Noto Sans" font-size="9" font-weight="700" letter-spacing="1.2">
+          <text x="285" y="160">POINT E</text><text x="128" y="200">FANN</text><text x="282" y="420">SACRÉ-CŒUR</text>
+          <text x="128" y="305">MERMOZ</text><text x="290" y="600">LIBERTÉ</text><text x="200" y="690">GRAND DAKAR</text>
+          <text x="26" y="420" transform="rotate(-82 26 420)">CORNICHE OUEST</text>
+        </g>
+      </svg>
+      <svg id="routesvg" viewBox="0 0 390 830" width="390" height="830">
+        <path id="route-case" d="M195 350V280H270V236" pathLength="1" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="route-line" d="M195 350V280H270V236" pathLength="1" stroke="#0F766E" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1"/>
+      </svg>
+      <div class="mk" id="mkA" style="left:270px;top:236px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg><div class="lbl" style="left:auto;right:30px">Clinique Les Baobabs</div></div>
+      <div class="mk" id="mkB" style="left:120px;top:252px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk" id="mkC" style="left:96px;top:425px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk" id="mkD" style="left:330px;top:182px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk" id="mkE" style="left:300px;top:398px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk" id="mkF" style="left:176px;top:182px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk ph" id="mkP1" style="left:232px;top:315px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk ph" id="mkP2" style="left:120px;top:362px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mk ph" id="mkP3" style="left:330px;top:300px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div id="me"><div class="halo"></div><div class="core"></div></div>
+      <div id="arrow"><div class="c"><svg class="i" style="font-size:14px;stroke-width:3"><use href="#i-right"/></svg></div></div>
+    </div>
+
+    <div id="statusbar"><span>9:41</span><span class="ic"><span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="batt"><i></i></span></span></div>
+
+    <div id="topbar">
+      <div id="search"><svg class="i"><use href="#i-search"/></svg>Rechercher un service, une clinique…<div class="av">KS</div></div>
+      <div id="chips">
+        <div class="chip" id="ch-open"><svg class="i"><use href="#i-clock"/></svg>Ouvert maintenant</div>
+        <div class="chip" id="ch-echo">Échographie</div>
+        <div class="chip" id="ch-radio">Radio</div>
+        <div class="chip" id="ch-labo">Laboratoire</div>
+        <div class="chip" id="ch-mat">Maternité</div>
+      </div>
+      <div id="pharmahead"><div class="mo"><svg class="i"><use href="#i-moon"/></svg></div><div><b>Pharmacies de garde cette nuit</b><span>Liste de la semaine du 30 nov. au 6 déc.</span></div></div>
+    </div>
+
+    <div id="sos-btn">SOS</div>
+
+    <div id="sheet"><div class="handle"></div><div class="lists">
+      <div class="list" id="l-all"><div class="lh"><b>À proximité</b><span>6 établissements</span></div><div class="rows"></div></div>
+      <div class="list" id="l-echo"><div class="lh"><b>Échographie</b><span>3 résultats</span></div><div class="rows"></div></div>
+      <div class="list" id="l-open"><div class="lh"><b>Ouvert maintenant</b><span>3 résultats</span></div><div class="rows"></div></div>
+      <div class="list" id="l-ph"><div class="lh"><b>De garde près de toi</b><span>3 pharmacies</span></div><div class="rows"></div></div>
+    </div></div>
+
+    <div id="tabbar">
+      <div class="tab" id="t-map"><svg class="i"><use href="#i-map"/></svg>Carte</div>
+      <div class="tab" id="t-ph"><svg class="i"><use href="#i-crosso"/></svg>Pharmacies</div>
+      <div class="tab" id="t-rdv"><svg class="i"><use href="#i-cal"/></svg>Mes RDV</div>
+      <div class="tab" id="t-me"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+    </div>
+
+    <!-- navigation -->
+    <div id="nav-top">
+      <div class="tu"><svg class="i" id="tu1"><use href="#i-right"/></svg></div>
+      <div class="s s1"><b>Dans 200 m</b><span>Tourne à droite</span></div>
+      <div class="s s2"><b>Dans 150 m</b><span>Tourne à gauche · arrivée à droite</span></div>
+    </div>
+    <div id="nav-bot">
+      <div class="eta"><b>8 min</b><span>2,3 km · arrivée 9:49</span></div>
+      <div class="dest">Clinique Les Baobabs</div>
+      <div class="seg"><div class="on">Voiture</div><div>À pied</div></div>
+      <div id="nav-start"><svg class="i"><use href="#i-nav"/></svg>Démarrer</div>
+    </div>
+
+    <!-- fiche -->
+    <div id="fiche">
+      <div id="fiche-body">
+        <div class="hero"><svg class="i big" style="stroke-width:1.4"><use href="#i-build"/></svg><div class="bk"><svg class="i"><use href="#i-back"/></svg></div></div>
+        <div class="card fc">
+          <h3>Clinique Les Baobabs</h3>
+          <div class="ad">Sacré-Cœur 3, Dakar · 0,8 km</div>
+          <div class="open"><i></i>Ouvert · ferme à 20h00</div>
+          <div class="acts"><div><svg class="i"><use href="#i-phone"/></svg>Appeler</div><div><svg class="i"><use href="#i-nav"/></svg>Itinéraire</div><div><svg class="i"><use href="#i-share"/></svg>Partager</div></div>
+        </div>
+        <div class="sec"><h4>Services</h4><div class="tags"><span class="tag2">Échographie</span><span class="tag2">Laboratoire</span><span class="tag2">Maternité</span><span class="tag2">Gynécologie</span><span class="tag2">Consultation</span></div></div>
+        <div class="sec"><h4>Prix indicatifs</h4><div class="prices"><div><span>Consultation générale</span><b>10 000 F</b></div><div><span>Échographie</span><b>15 000 F</b></div><div><span>Bilan sanguin</span><b>dès 8 000 F</b></div></div><div class="note">Prix donnés par la clinique, à titre indicatif.</div></div>
+        <div class="sec"><h4>Assurances acceptées</h4><div class="tags"><span class="tag3"><svg class="i"><use href="#i-check"/></svg>IPM</span><span class="tag3"><svg class="i"><use href="#i-check"/></svg>CMU</span><span class="tag3"><svg class="i"><use href="#i-check"/></svg>Assurances privées</span><span class="tag3"><svg class="i"><use href="#i-check"/></svg>Mutuelles de santé</span></div></div>
+        <div class="sec"><h4>Horaires</h4><div class="prices"><div><span>Lundi – Vendredi</span><span>8h00 – 20h00</span></div><div><span>Samedi</span><span>9h00 – 14h00</span></div></div></div>
+      </div>
+      <div style="position:absolute;left:0;right:0;top:0;height:44px;background:rgba(248,250,252,.96)"></div><div id="fiche-bar"><div id="f-go"><svg class="i"><use href="#i-nav"/></svg>Y aller</div><div id="f-rdv"><svg class="i"><use href="#i-cal"/></svg>Prendre rendez-vous</div></div>
+    </div>
+
+    <!-- rdv form -->
+    <div id="rdv">
+      <div class="hd"><div class="bk2"><svg class="i"><use href="#i-back"/></svg></div><div><b>Demande de rendez-vous</b><span>Clinique Les Baobabs</span></div></div>
+      <div class="fm" style="top:122px"><div class="lab">Service</div><div class="opts"><div class="opt sel mom" style="flex:none;width:118px">Échographie</div><div class="opt mom" style="flex:none;width:118px">Consultation</div><div class="opt mom" style="flex:none;width:104px">Laboratoire</div></div></div>
+      <div class="fm" style="top:200px"><div class="lab">Jour</div><div class="opts">
+        <div class="opt day"><small>Lun.</small><b>30 nov.</b></div><div class="opt day" id="d-mar"><small>Mar.</small><b>1 déc.</b></div><div class="opt day"><small>Mer.</small><b>2 déc.</b></div><div class="opt day"><small>Jeu.</small><b>3 déc.</b></div></div></div>
+      <div class="fm" style="top:294px"><div class="lab">Moment</div><div class="opts"><div class="opt mom" id="m-matin">Matin</div><div class="opt mom">Après-midi</div></div></div>
+      <div class="fm" style="top:372px"><div class="lab">Nom complet</div><div class="inp" id="in-name"><span class="ph">Prénom et nom</span><span class="val"></span><span class="caret"></span></div></div>
+      <div class="fm" style="top:452px"><div class="lab">Téléphone</div><div class="inp" id="in-tel"><span class="pre"><span class="flag"><i style="background:#00853F"></i><i style="background:#FDEF42"></i><i style="background:#E31B23"></i><b>★</b></span>+221</span><span class="ph">77 000 00 00</span><span class="val"></span><span class="caret"></span></div></div>
+      <div class="fm" style="top:532px"><div class="lab">Motif (facultatif)</div><div class="inp"><span class="ph">Ex : échographie de contrôle</span></div></div>
+      <div id="rdv-send"><svg class="i"><use href="#i-send"/></svg>Envoyer la demande</div>
+    </div>
+    <div id="sent">
+      <div class="ck"><svg class="i"><use href="#i-check"/></svg></div>
+      <h3>Demande envoyée !</h3>
+      <p>La <b>Clinique Les Baobabs</b> va confirmer ton rendez-vous du <b>mardi 1er décembre (matin)</b>.</p>
+      <div class="sm">Tu recevras une notification dès sa réponse</div>
+    </div>
+
+    <!-- sos -->
+    <div id="dim"></div>
+    <div id="sossheet">
+      <div class="handle"></div>
+      <h3><svg class="i"><use href="#i-alert"/></svg>Urgence</h3>
+      <div class="sub">Appelle les secours ou rends-toi aux urgences les plus proches.</div>
+      <div class="sb1" id="sos-samu"><svg class="i"><use href="#i-phone"/></svg><span class="l1">Appeler le SAMU</span><span class="l2">Appel en cours…</span><span class="num">1515</span></div>
+      <div class="sb1" id="sos-fire"><svg class="i"><use href="#i-fire"/></svg>Appeler les pompiers<span class="num">18</span></div>
+      <div class="sb1" id="sos-loc"><svg class="i"><use href="#i-pin"/></svg><div>Partager ma position<small>Envoie ta position à un proche par SMS ou WhatsApp</small></div></div>
+      <div class="near"><div class="ico"><svg class="i"><use href="#i-cross"/></svg></div><div><b style="font-size:13.5px">Hôpital de la Corniche</b><div style="font-size:11.5px;color:var(--muted)"><span class="badge r">Urgences 24h/24</span> · 2,1 km</div></div><div class="go">Y aller</div></div>
+    </div>
+
+    <div id="notif"><div class="ai"><svg style="width:26px;height:26px"><use href="#i-logo"/></svg></div><div style="flex:1"><div class="t1"><span>r-santé</span><span>maintenant</span></div><b>Commande prête ✓</b><div class="t3">Pharmacie du Rond-Point · code de retrait 4827</div></div></div>
+
+    <div id="pro">
+      <div id="lock">
+        <div class="lk-time">10:24</div><div class="lk-date">lundi 30 novembre</div>
+        <div id="pn1" class="pn">
+          <div class="pn-h"><div class="pn-ic"><svg style="width:20px;height:20px"><use href="#i-logo"/></svg></div><span><b style="display:inline;font-size:12px">r-santé Pro</b></span><span class="pn-t">maintenant</span><div class="pn-bw"><div id="pn-ring"></div><svg class="i" id="pn-bell"><use href="#i-bell"/></svg></div></div>
+          <b>Nouvelle réservation</b>
+          <div class="pn-d">Kya Seck · 3 médicaments · ordonnance jointe</div>
+          <div class="pn-rem" id="pn-rem"><svg class="i"><use href="#i-bell"/></svg>Rappel · en attente de ta réponse<span id="pn-cnt">2</span></div>
+        </div>
+      </div>
+      <div id="proapp">
+        <div class="pa-hd"><div><div class="pa-br"><span class="r">r-</span><span class="s">santé</span><small>Pro</small></div><span>Pharmacie du Rond-Point</span></div><div class="pa-bell"><svg class="i"><use href="#i-bell"/></svg><i>1</i></div></div>
+        <div class="pa-tabs"><div class="on">Réservations · 1</div><div>Prêtes</div><div>Stock</div></div>
+        <div class="pa-card" id="pa-new">
+          <div class="pa-top"><div class="av">KS</div><div><b>Kya Seck</b><span>+221 77 123 45 67</span></div><div class="new">Nouveau</div></div>
+          <div class="pa-info" style="flex-wrap:wrap"><div><svg class="i"><use href="#i-pill"/></svg>Amoxicilline 500 mg</div><div><svg class="i"><use href="#i-pill"/></svg>Paracétamol 500 mg</div><div><svg class="i"><use href="#i-pill"/></svg>Ibuprofène 400 mg</div><div style="background:#F0FDFA;color:#0F766E"><svg class="i"><use href="#i-camera"/></svg>Ordonnance jointe</div></div>
+          <div id="pa-btns"><div id="pa-ok"><svg class="i" style="stroke-width:3"><use href="#i-check"/></svg>Confirmer · prête dans 15 min</div><div class="pa-row"><div>Voir l'ordonnance</div><div class="no">Indisponible</div></div></div>
+          <div id="pa-done"><svg class="i" style="stroke-width:3"><use href="#i-check"/></svg>Confirmé · la patiente est prévenue</div>
+        </div>
+        <div class="pa-sect" style="top:490px">Récupérées aujourd'hui</div>
+        <div class="pa-old" style="top:514px"><div class="av">MD</div><div><b>Moussa Diop</b><span>2 médicaments · 9h10</span></div><em>Récupérée</em></div>
+        <div class="pa-old" style="top:584px"><div class="av">FS</div><div><b>Fatou Sow</b><span>1 médicament · 9h45</span></div><em>Récupérée</em></div>
+        <div class="pa-tab"><div class="on"><svg class="i"><use href="#i-inbox"/></svg>Réservations</div><div><svg class="i"><use href="#i-cal"/></svg>Agenda</div><div><svg class="i"><use href="#i-build"/></svg>Ma fiche</div><div><svg class="i"><use href="#i-gear"/></svg>Réglages</div></div>
+      </div>
+      <div id="stock">
+        <div class="pa-hd"><div><div class="pa-br"><span class="r">r-</span><span class="s">santé</span><small>Pro</small></div><span>Pharmacie du Rond-Point</span></div><div class="pa-bell"><svg class="i"><use href="#i-bell"/></svg></div></div>
+        <div class="st-t"><b>Mon stock</b><span>Mis à jour il y a 2 min · visible par les patients</span></div>
+        <div class="st-s"><svg class="i"><use href="#i-search"/></svg>Rechercher un médicament</div>
+        <div class="st-l">
+          <div class="sr"><div><b>Amoxicilline 500 mg</b><span>Gélules · boîte de 12</span></div><div class="seg3"><i class="g on" id="s-amox-g">Dispo</i><i class="o" id="s-amox-o">Faible</i><i class="x">Rupture</i></div></div>
+          <div class="sr"><div><b>Paracétamol 500 mg</b><span>Comprimés · boîte de 16</span></div><div class="seg3"><i class="g on">Dispo</i><i class="o">Faible</i><i class="x">Rupture</i></div></div>
+          <div class="sr"><div><b>Ibuprofène 400 mg</b><span>Comprimés · boîte de 20</span></div><div class="seg3"><i class="g on">Dispo</i><i class="o">Faible</i><i class="x">Rupture</i></div></div>
+          <div class="sr"><div><b>Métronidazole 250 mg</b><span>Comprimés · boîte de 20</span></div><div class="seg3"><i class="g" id="s-metro-g">Dispo</i><i class="o">Faible</i><i class="x on" id="s-metro-x">Rupture</i></div></div>
+          <div class="sr"><div><b>Salbutamol</b><span>Inhalateur · 100 µg</span></div><div class="seg3"><i class="g">Dispo</i><i class="o on">Faible</i><i class="x">Rupture</i></div></div>
+          <div class="sr"><div><b>Sels de réhydratation orale</b><span>Sachets · boîte de 10</span></div><div class="seg3"><i class="g on">Dispo</i><i class="o">Faible</i><i class="x">Rupture</i></div></div>
+        </div>
+        <div class="toast" id="toast1"><svg class="i" style="stroke-width:3"><use href="#i-check"/></svg>Mis à jour · visible tout de suite</div>
+        <div class="toast" id="toast2"><svg class="i"><use href="#i-bell"/></svg>2 patients attendaient ce médicament : ils sont prévenus</div>
+        <div class="pa-tab"><div><svg class="i"><use href="#i-inbox"/></svg>Réservations</div><div class="on"><svg class="i"><use href="#i-pill"/></svg>Stock</div><div><svg class="i"><use href="#i-build"/></svg>Ma fiche</div><div><svg class="i"><use href="#i-gear"/></svg>Réglages</div></div>
+      </div>
+    </div>
+    <!-- ===== V2 layers ===== -->
+    <div id="plock" class="v2l">
+      <div class="lk-time">9:52</div><div class="lk-date">lundi 30 novembre</div>
+      <div id="wn" class="pn"><div class="pn-h"><div class="pn-ic" style="background:#25D366"><svg class="i f" style="font-size:15px;color:#fff"><use href="#i-chat"/></svg></div><b style="font-size:12px">WhatsApp</b><span class="pn-t">maintenant</span></div><b>r-santé</b><div class="pn-d">Ton rendez-vous est confirmé ✓ Clinique Les Baobabs, mardi 1er décembre (matin).</div></div>
+      <div id="bn" class="pn"><div class="pn-h"><div class="pn-ic"><svg style="width:20px;height:20px"><use href="#i-logo"/></svg></div><b style="font-size:12px">r-santé</b><span class="pn-t">maintenant</span><div class="pn-bw" style="background:#FEF2F2;color:#DC2626"><svg class="i f"><use href="#i-drop"/></svg></div></div><b>Besoin urgent de sang O−</b><div class="pn-d">Hôpital de la Corniche · à 2,1 km de toi. Ton groupe peut sauver une vie.</div></div>
+    </div>
+
+    <div id="wa" class="v2l">
+      <div class="wa-hd"><svg class="i" style="font-size:20px;color:#0F172A"><use href="#i-back"/></svg><div class="wa-av"><svg style="width:24px;height:24px"><use href="#i-logo"/></svg></div><div><b>r-santé <span class="vf"><svg class="i" style="stroke-width:4"><use href="#i-check"/></svg></span></b><span>Compte professionnel</span></div></div>
+      <div id="wa-view"><div id="wa-col">
+        <div class="wa-day">Lundi 30 novembre</div>
+        <div class="msg in" id="m1"><div class="mt"><svg class="i" style="color:#16A34A;stroke-width:3"><use href="#i-check"/></svg>Rendez-vous confirmé</div>
+          <div class="ml"><b>Clinique Les Baobabs</b></div>
+          <div class="ml"><svg class="i"><use href="#i-cal"/></svg>Mardi 1er décembre · matin</div>
+          <div class="ml"><svg class="i"><use href="#i-wave"/></svg>Échographie</div>
+          <div class="ml"><svg class="i"><use href="#i-pin"/></svg>Sacré-Cœur 3, Dakar</div>
+          <div class="tm">09:52</div>
+          <div class="cta" id="m1-route"><svg class="i"><use href="#i-nav"/></svg>Voir l'itinéraire</div>
+          <div class="cta"><svg class="i"><use href="#i-cal"/></svg>Ajouter à mon agenda</div></div>
+        <div class="wa-day" id="wa-eve">Ce soir · 19:00</div>
+        <div class="msg in" id="m2"><div class="mt"><svg class="i" style="color:#F97316"><use href="#i-bell"/></svg>Rappel</div>Demain matin, tu as rendez-vous à la <b>Clinique Les Baobabs</b> pour ton échographie. Tu viens toujours ?<div class="tm">19:00</div></div>
+        <div class="qrs" id="qr1"><div class="qr" id="qr-yes"><svg class="i"><use href="#i-check"/></svg>Je viens</div><div class="qr" id="qr-change"><svg class="i"><use href="#i-cal"/></svg>Changer de date</div><div class="qr">Annuler</div></div>
+        <div class="msg out" id="m3">Changer de date<div class="tm">19:02 <svg class="i dc"><use href="#i-dchk"/></svg></div></div>
+        <div class="msg in" id="m4">Pas de souci. Choisis un nouveau jour :<div class="tm">19:02</div></div>
+        <div class="qrs" id="qr2"><div class="qr">Mer. 2 déc.</div><div class="qr" id="qr-jeu">Jeu. 3 déc.</div></div>
+        <div class="msg out" id="m5">Jeu. 3 déc.<div class="tm">19:03 <svg class="i dc"><use href="#i-dchk"/></svg></div></div>
+        <div class="msg in" id="m6">C'est noté ! La clinique va confirmer ta nouvelle date. Tu recevras un message ici.<div class="tm">19:03</div></div>
+      </div></div>
+      <div class="wa-in"><div>Message</div><span><svg class="i"><use href="#i-send"/></svg></span></div>
+    </div>
+
+    <div id="blood" class="v2l">
+      <div class="bl-hero"><svg class="i f bl-big"><use href="#i-drop"/></svg><div class="bk"><svg class="i"><use href="#i-back"/></svg></div></div>
+      <div class="card fc"><h3>Appel au don de sang</h3><div class="ad">Hôpital de la Corniche · 2,1 km</div><div class="open" style="background:#FEF2F2;color:#DC2626"><i style="background:#DC2626"></i>Urgent · jusqu'au vendredi 4 déc.</div></div>
+      <div class="sec"><h4>Groupes recherchés</h4><div class="bt">
+        <div class="u">O−<small>Urgent</small></div><div class="h">O+<small>Urgent</small></div><div class="m">A+<small>Besoin</small></div><div>A−</div>
+        <div>B+</div><div>B−</div><div>AB+</div><div>AB−</div></div></div>
+      <div class="sec"><h4>Donneurs</h4><div class="prog"><div id="bl-bar"></div></div><div class="note" style="font-size:12px;font-weight:700;color:#0F172A"><span id="bl-n">13 donneurs sur 30 recherchés</span></div></div>
+      <div class="sec"><div class="prices"><div><span style="display:flex;gap:7px;align-items:center"><svg class="i" style="color:#0F766E"><use href="#i-clock"/></svg>Lun. – Sam.</span><span>8h00 – 16h00</span></div><div><span style="display:flex;gap:7px;align-items:center"><svg class="i" style="color:#0F766E"><use href="#i-pin"/></svg>Service de transfusion</span><span>2,1 km</span></div></div></div>
+      <div class="bl-bar"><div id="bl-go"><svg class="i f"><use href="#i-drop"/></svg>Je donne mon sang</div></div>
+    </div>
+
+    <div id="dim2" class="v2l"></div>
+    <div id="slot" class="v2l">
+      <div class="handle"></div>
+      <h3>Choisis ton créneau</h3>
+      <div class="lab" style="margin-top:14px">Jour</div>
+      <div class="opts"><div class="opt day"><small>Mar.</small><b>1 déc.</b></div><div class="opt day" id="sl-mer"><small>Mer.</small><b>2 déc.</b></div><div class="opt day"><small>Jeu.</small><b>3 déc.</b></div><div class="opt day"><small>Ven.</small><b>4 déc.</b></div></div>
+      <div class="lab" style="margin-top:14px">Heure</div>
+      <div class="tgrid"><div class="opt">08:30</div><div class="opt">09:00</div><div class="opt" id="sl-10">10:00</div><div class="opt">11:30</div><div class="opt">14:00</div><div class="opt">15:30</div></div>
+      <div class="tip"><svg class="i"><use href="#i-alert"/></svg>Avant de venir : mange bien, bois de l'eau et apporte ta pièce d'identité.</div>
+      <div id="sl-ok"><svg class="i" style="stroke-width:3"><use href="#i-check"/></svg>Confirmer mon don</div>
+    </div>
+
+    <div id="thanks" class="v2l">
+      <div class="th-ic"><svg class="i f"><use href="#i-drop"/></svg></div>
+      <h3>Merci Kya !</h3>
+      <p>Ton don est prévu <b>mercredi 2 décembre à 10h00</b>, à l'Hôpital de la Corniche.</p>
+      <div class="th-prog"><div class="prog"><div id="th-bar"></div></div><div class="th-n"><span id="th-a">13 donneurs sur 30</span><span id="th-b">14 donneurs sur 30 · grâce à toi</span></div></div>
+      <div id="th-go"><svg class="i"><use href="#i-nav"/></svg>Y aller</div>
+      <div class="th-sh"><svg class="i"><use href="#i-share"/></svg>Partager l'appel</div>
+    </div>
+
+    <div id="profile" class="v2l">
+      <div class="pf-hd"><div class="pf-av">KS</div><div><b>Kya Seck</b><span>+221 77 123 45 67</span></div></div>
+      <div class="pf-grp"><div class="pf-drop"><svg class="i f"><use href="#i-drop"/></svg></div><div><span>Mon groupe sanguin</span><b>O−</b></div><div class="pf-st"><b>3</b><span>dons</span></div></div>
+      <div class="pf-next"><svg class="i"><use href="#i-cal"/></svg>Prochain don possible dès mars 2027</div>
+      <div class="pf-sec">Notifications</div>
+      <div class="pf-list">
+        <div class="pf-row"><div class="pf-ri r"><svg class="i f"><use href="#i-drop"/></svg></div><div><b>Appels au don de sang</b><span>Uniquement pour mon groupe (O−)</span></div><div class="tg" id="tg-blood"><i></i></div></div>
+        <div class="pf-row"><div class="pf-ri g"><svg class="i f"><use href="#i-chat"/></svg></div><div><b>Rappels sur WhatsApp</b><span>+221 77 123 45 67</span></div><div class="tg on"><i></i></div></div>
+        <div class="pf-row"><div class="pf-ri t"><svg class="i"><use href="#i-bell"/></svg></div><div><b>Rappel la veille du rendez-vous</b><span>À 19h00</span></div><div class="tg on"><i></i></div></div>
+      </div>
+      <div class="pa-tab"><div><svg class="i"><use href="#i-map"/></svg>Carte</div><div><svg class="i"><use href="#i-crosso"/></svg>Pharmacies</div><div><svg class="i"><use href="#i-cal"/></svg>Mes RDV</div><div class="on"><svg class="i"><use href="#i-user"/></svg>Profil</div></div>
+    </div>
+
+    <!-- ===== V3 layers ===== -->
+    <div id="ms" class="v2l">
+      <div class="ms-hd"><div class="bk2"><svg class="i"><use href="#i-back"/></svg></div><div class="inp" id="ms-in"><svg class="i" style="color:#64748B;font-size:17px"><use href="#i-search"/></svg><span class="ph">Nom du médicament</span><span class="val"></span><span class="caret"></span></div></div>
+      <div class="ms-cam" id="ms-cam"><div class="ci"><svg class="i"><use href="#i-camera"/></svg></div><div><b>Photo de l'ordonnance</b><span>On trouve tous les médicaments d'un coup</span></div><svg class="i" style="margin-left:auto;color:#94A3B8"><use href="#i-chev"/></svg></div>
+      <div id="ms-recent"><div class="ms-lab">Recherches récentes</div><div class="sg"><svg class="i"><use href="#i-clock"/></svg>Paracétamol 500 mg</div><div class="sg"><svg class="i"><use href="#i-clock"/></svg>Sels de réhydratation orale</div></div>
+      <div id="ms-sug"><div class="ms-lab">Suggestions</div>
+        <div class="sg sgx" id="sg1"><svg class="i"><use href="#i-pill"/></svg><div><b>Amoxi</b>cilline 500 mg<span>Gélules · boîte de 12</span></div></div>
+        <div class="sg sgx"><svg class="i"><use href="#i-pill"/></svg><div><b>Amoxi</b>cilline 1 g<span>Comprimés · boîte de 6</span></div></div>
+        <div class="sg sgx"><svg class="i"><use href="#i-pill"/></svg><div><b>Amoxi</b>cilline + acide clavulanique<span>1 g · comprimés</span></div></div>
+        <div class="sg sgx"><svg class="i"><use href="#i-pill"/></svg><div><b>Amoxi</b>cilline sirop<span>250 mg / 5 ml · flacon</span></div></div>
+      </div>
+    </div>
+
+    <div id="cam" class="v2l">
+      <div class="paper">
+        <div class="pp-h"><b>Dr Aminata Diallo</b><span>Médecine générale · Dakar</span></div>
+        <div class="pp-p">Mme Kya Seck · le 30/11/2026</div>
+        <div class="rxl" id="rx1">Amoxicilline 500 mg<br><i>1 gélule matin, midi et soir · 7 jours</i></div>
+        <div class="rxl" id="rx2">Paracétamol 500 mg<br><i>1 comprimé si douleur ou fièvre</i></div>
+        <div class="rxl" id="rx3">Ibuprofène 400 mg<br><i>1 comprimé matin et soir · 5 jours</i></div>
+        <svg class="sig" viewBox="0 0 120 40"><path d="M5 30c10-25 18-25 20-5s10-20 18-8 8 10 16-2 12-6 18 4 10-2 18-8" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="frame"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
+      <div id="scanline"></div>
+      <div class="cam-top"><b>Ordonnance</b><span>Place l'ordonnance dans le cadre</span></div>
+      <div class="cam-bot"><div id="shutter"><i></i></div></div>
+      <div id="flash"></div>
+    </div>
+
+    <div id="rx" class="v2l">
+      <div class="handle"></div>
+      <h3><svg class="i" style="color:#16A34A;stroke-width:3"><use href="#i-check"/></svg>3 médicaments trouvés</h3>
+      <div class="rx-meds"><div class="rxm"><svg class="i"><use href="#i-pill"/></svg>Amoxicilline 500 mg</div><div class="rxm"><svg class="i"><use href="#i-pill"/></svg>Paracétamol 500 mg</div><div class="rxm"><svg class="i"><use href="#i-pill"/></svg>Ibuprofène 400 mg</div></div>
+      <div class="lab" style="margin-top:14px">Pharmacies qui ont tout</div>
+      <div class="rx-best" id="rx-best"><div class="ico"><svg class="i f"><use href="#i-cross"/></svg></div><div style="flex:1"><b>Pharmacie du Rond-Point</b><span>450 m · ouvert jusqu'à 22h</span></div><div style="text-align:right"><span class="badge g">3/3 dispo</span><div class="tot">≈ 4 150 F</div></div></div>
+      <div class="rx-row"><b>Pharmacie des Allées</b><span>1,6 km</span><span class="badge g">3/3</span></div>
+      <div class="rx-row"><b>Pharmacie Teranga</b><span>1,1 km</span><span class="badge o">2/3</span></div>
+      <div id="rx-res"><svg class="i"><use href="#i-check"/></svg>Réserver au Rond-Point</div>
+    </div>
+
+    <div id="mr" class="v2l mr">
+      <div class="mk st g" id="rk1" style="left:232px;top:315px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg><div class="lbl">Disponible · 2 450 F</div></div><div class="mk st o" id="rk2" style="left:120px;top:362px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div><div class="mk st g" id="rk3" style="left:330px;top:300px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div><div class="mk st x" id="rk4" style="left:176px;top:182px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mr-hd"><div class="bk2"><svg class="i"><use href="#i-back"/></svg></div><div><b>Amoxicilline 500 mg</b><span>Gélules · boîte de 12</span></div></div>
+      <div class="legend"><span><i class="g"></i>Disponible</span><span><i class="o"></i>Stock faible</span><span><i class="x"></i>Rupture</span></div>
+      <div class="mr-sheet"><div class="handle"></div><div class="lh"><b>4 pharmacies proches</b><span>Triées par distance</span></div><div class="rows">
+        <div class="row r1"><div class="ico g"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie du Rond-Point</div><div class="sb">450 m · ouvert jusqu'à 22h</div></div><div class="rt"><div class="ds">2 450 F</div><div class="st g" >Disponible</div></div></div>
+        <div class="row "><div class="ico o"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie Teranga</div><div class="sb">1,1 km · ouvert 24h/24</div></div><div class="rt"><div class="ds">2 450 F</div><div class="st o" >Stock faible</div></div></div>
+        <div class="row "><div class="ico g"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie des Allées</div><div class="sb">1,6 km · ouvert jusqu'à 21h</div></div><div class="rt"><div class="ds">2 500 F</div><div class="st g" >Disponible</div></div></div>
+        <div class="row "><div class="ico x"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie Mermoz</div><div class="sb">1,9 km · ouvert jusqu'à 20h</div></div><div class="rt"><div class="ds">—</div><div class="st x" >Rupture</div></div></div>
+      </div></div>
+    </div>
+
+    <div id="resv" class="v2l">
+      <div id="rv-wait" class="rv"><div class="rv-ic w"><svg class="i" id="rv-spin"><use href="#i-clock"/></svg></div><h3>Réservation envoyée</h3><p>La <b>Pharmacie du Rond-Point</b> prépare ta commande…</p><div class="rv-l">Amoxicilline 500 mg · Paracétamol 500 mg · Ibuprofène 400 mg</div></div>
+      <div id="rv-ok" class="rv"><div class="rv-ic ok"><svg class="i" style="stroke-width:3"><use href="#i-check"/></svg></div><h3>Commande prête !</h3><p>La <b>Pharmacie du Rond-Point</b> a mis tes médicaments de côté.</p><div class="code"><span>Code de retrait</span><b>4827</b></div><div class="rv-l">À récupérer avant 22h00 · ≈ 4 150 F</div><div id="rv-go"><svg class="i"><use href="#i-nav"/></svg>Y aller · 450 m</div></div>
+    </div>
+
+    <div id="mr2" class="v2l mr">
+      <div class="mk st x" id="m2k1" style="left:232px;top:315px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div><div class="mk st x" id="m2k2" style="left:120px;top:362px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div><div class="mk st x" id="m2k3" style="left:330px;top:300px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div><div class="mk st x" id="m2k4" style="left:176px;top:182px"><div class="pin"></div><svg class="i f"><use href="#i-cross"/></svg></div>
+      <div class="mr-hd"><div class="bk2"><svg class="i"><use href="#i-back"/></svg></div><div><b>Métronidazole 250 mg</b><span>Comprimés · boîte de 20</span></div></div>
+      <div class="mr-sheet" style="top:420px;height:410px"><div class="handle"></div>
+        <div class="oos"><svg class="i"><use href="#i-alert"/></svg>Rupture dans les 4 pharmacies proches</div>
+        <div class="rows" style="top:62px">
+          <div class="row r1"><div class="ico x" id="m2-ic1"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie du Rond-Point</div><div class="sb">450 m</div></div><div class="rt"><div class="st2"><span class="x" id="m2-s1a">Rupture</span><span class="g" id="m2-s1b">Disponible</span></div></div></div>
+          <div class="row"><div class="ico x"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie Teranga</div><div class="sb">1,1 km</div></div><div class="rt"><div class="st x">Rupture</div></div></div>
+          <div class="row"><div class="ico x"><svg class="i f"><use href="#i-cross"/></svg></div><div class="tx"><div class="nm">Pharmacie des Allées</div><div class="sb">1,6 km</div></div><div class="rt"><div class="st x">Rupture</div></div></div>
+        </div>
+        <div id="al-btn"><svg class="i"><use href="#i-bell"/></svg>Me prévenir quand il revient</div>
+        <div id="al-on"><svg class="i" id="al-bell"><use href="#i-bell"/></svg><div><b>Alerte activée</b><span>On te prévient par notification et WhatsApp</span></div></div>
+      </div>
+    </div>
+
+    <div id="notif2"><div class="ai"><svg style="width:26px;height:26px"><use href="#i-logo"/></svg></div><div style="flex:1"><div class="t1"><span>r-santé</span><span>maintenant</span></div><b>De nouveau disponible ✓</b><div class="t3">Métronidazole 250 mg · Pharmacie du Rond-Point · 450 m</div></div></div>
+
+    <div id="finger"><div class="ripple"></div><div class="dot"></div></div>
+  </div></div></div>
+
+  <!-- OUTRO -->
+  <div id="outro">
+    <div class="logo"><svg><use href="#i-logo"/></svg><div class="dot"></div></div>
+    <div class="word"><span class="r">r-</span><span class="s">santé</span></div>
+    <div class="tag">Hôpitaux, cliniques et pharmacies près de toi</div>
+    <div class="pill">BIENTÔT DISPONIBLE</div>
+    <div class="made"><span class="flag"><i style="background:#00853F"></i><i style="background:#FDEF42"></i><i style="background:#E31B23"></i><b>★</b></span>Made in Sénégal · iOS • Android</div>
+  </div>
+</div>
+
+<script>
+// ---------- data ----------
+const ICON={echo:'i-wave',labo:'i-flask',mat:'i-baby',eye:'i-eye',xray:'i-xray',hosp:'i-build',ph:'i-cross',steth:'i-steth'};
+function row(o){return `<div class="row ${o.cls||''}"><div class="ico ${o.ic||''}"><svg class="i${o.fill?' f':''}"><use href="#${o.icon}"/></svg></div><div class="tx"><div class="nm">${o.nm}</div><div class="sb">${o.sb}</div></div><div class="rt"><div class="ds">${o.ds}</div><div class="st ${o.sc||'g'}">${o.st}</div></div></div>`}
+const E={
+ A:{cls:'r-A',icon:'i-build',nm:'Clinique Les Baobabs',sb:'Échographie · Laboratoire · Maternité',ds:'0,8 km',st:'Ouvert'},
+ E:{icon:'i-flask',nm:'Laboratoire Sacré-Cœur',sb:'Laboratoire d\'analyses',ds:'0,9 km',st:'Ouvert'},
+ B:{icon:'i-build',nm:'Centre Médical Teranga',sb:'Radio · Échographie · Ophtalmologie',ds:'1,2 km',st:'Ouvert'},
+ D:{icon:'i-eye',nm:'Cabinet Ophtalmo Point E',sb:'Ophtalmologie',ds:'1,5 km',st:'Ferme à 18h',sc:'o'},
+ F:{icon:'i-baby',nm:'Clinique Mame Fatou',sb:'Maternité · Échographie · Gynécologie',ds:'1,8 km',st:'Ouvert'},
+ C:{icon:'i-build',nm:'Hôpital de la Corniche',sb:'Urgences · Scanner · Radio · Maternité',ds:'2,1 km',st:'24h/24'},
+};
+const q=s=>document.querySelector(s);
+q('#l-all .rows').innerHTML=['A','E','B','D','F','C'].map(k=>row(E[k])).join('');
+q('#l-echo .rows').innerHTML=['A','B','F'].map(k=>row(E[k])).join('');
+q('#l-open .rows').innerHTML=[
+  {ic:'r',icon:'i-alert',nm:'Hôpital de la Corniche',sb:'<span class="badge r">Urgences 24h/24</span>  Scanner · Radio',ds:'2,1 km',st:'Ouvert 24h/24',sc:'r'},
+  {...E.A,cls:'',st:'Jusqu\'à 20h'},{...E.E,st:'Jusqu\'à 19h'}].map(row).join('');
+q('#l-ph .rows').innerHTML=[
+  {cls:'r-P1',ic:'o',icon:'i-cross',fill:1,nm:'Pharmacie du Rond-Point',sb:'<span class="badge o">De garde</span>  jusqu\'à 8h demain',ds:'450 m',st:'Ouvert',sc:'g'},
+  {ic:'o',icon:'i-cross',fill:1,nm:'Pharmacie Teranga',sb:'<span class="badge o">De garde</span>  24h/24',ds:'1,1 km',st:'Ouvert',sc:'g'},
+  {ic:'o',icon:'i-cross',fill:1,nm:'Pharmacie des Allées',sb:'<span class="badge o">De garde</span>  jusqu\'à 8h demain',ds:'1,6 km',st:'Ouvert',sc:'g'}].map(row).join('');
+
+// ---------- timeline engine ----------
+const TL=[], TYPERS=[];
+const EASE='cubic-bezier(.22,.9,.24,1)', BACK='cubic-bezier(.3,1.45,.5,1)', INOUT='cubic-bezier(.45,0,.2,1)';
+function A(target,start,dur,kf,o={}){
+  const els=typeof target==='string'?document.querySelectorAll(target):[target];
+  if(!els.length) console.error('missing',target);
+  els.forEach(el=>{const a=el.animate(kf,{delay:start*1000,duration:Math.max(dur,.001)*1000,fill:'forwards',easing:o.easing||EASE,iterations:o.iter||1});a.pause();a.persist&&a.persist();TL.push(a);});
+}
+const fadeIn=(s,t,d=.35)=>A(s,t,d,[{opacity:0},{opacity:1}]);
+const fadeOut=(s,t,d=.3)=>A(s,t,d,[{opacity:1},{opacity:0}]);
+function C(sel,root='#app'){const el=q(sel),r=q(root);let x=0,y=0,e=el;while(e&&e!==r){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}return{x:x+el.offsetWidth/2,y:y+el.offsetHeight/2};}
+function typeText(sel,text,t0,t1){TYPERS.push({el:q(sel),text,t0,t1});}
+function caretOn(sel,t0,t1){A(sel+' .caret',t0,.01,[{opacity:0},{opacity:1}]);A(sel+' .caret',t1,.01,[{opacity:1},{opacity:0}]);A(sel,t0,.15,[{borderColor:'#E2E8F0'},{borderColor:'#0F766E'}]);A(sel,t1,.15,[{borderColor:'#0F766E'},{borderColor:'#E2E8F0'}]);}
+// finger
+const F={x:0,y:0};
+F.show=(t,x,y)=>{A('#finger',t,.01,[{translate:`${x}px ${y}px`},{translate:`${x}px ${y}px`}]);F.x=x;F.y=y;A('#finger',t,.25,[{opacity:0},{opacity:1}]);};
+F.move=(t,d,x,y)=>{A('#finger',t,d,[{translate:`${F.x}px ${F.y}px`},{translate:`${x}px ${y}px`}],{easing:INOUT});F.x=x;F.y=y;};
+F.go=(t,sel,d=.45,dx=0,dy=0)=>{const p=C(sel);F.move(t,d,p.x+dx,p.y+dy);};
+F.tap=t=>{A('#finger .dot',t,.3,[{scale:1},{scale:.75,offset:.4},{scale:1}]);A('#finger .ripple',t+.06,.5,[{opacity:.7,scale:.6},{opacity:0,scale:2.3}],{easing:'ease-out'});};
+F.hide=t=>A('#finger',t,.25,[{opacity:1},{opacity:0}]);
+function cap(i,a,b){A('#cap'+i,a,.5,[{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}]);A('#cap'+i,b-.35,.35,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -18px'}]);}
+const press=(s,t,c1,c2)=>A(s,t,.35,[{background:c1},{background:c2,offset:.3},{background:c1}]);
+const chipOn=(s,t)=>A(s,t,.2,[{background:'#fff',color:'#0F172A',borderColor:'#E2E8F0'},{background:'#0F766E',color:'#fff',borderColor:'#0F766E'}]);
+const chipOff=(s,t)=>A(s,t,.01,[{background:'#0F766E',color:'#fff',borderColor:'#0F766E'},{background:'#fff',color:'#0F172A',borderColor:'#E2E8F0'}]);
+const sheetUI=(t,showIt,d=.4)=>{
+  A('#sheet',t,d,showIt?[{translate:'0 420px'},{translate:'0 0'}]:[{translate:'0 0'},{translate:'0 420px'}]);
+  A('#topbar',t,d,showIt?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}]);
+  A('#tabbar',t,d,showIt?[{translate:'0 80px'},{translate:'0 0'}]:[{translate:'0 0'},{translate:'0 80px'}]);
+  A('#sos-btn',t,d,showIt?[{opacity:0,scale:.5},{opacity:1,scale:1}]:[{opacity:1,scale:1},{opacity:0,scale:.5}]);
+};
+
+// ---------- SCRIPT (V3) ----------
+const WIG=[{rotate:'0deg'},{rotate:'-2.5deg'},{rotate:'2.5deg'},{rotate:'-2.5deg'},{rotate:'2.5deg'},{rotate:'-1.5deg'},{rotate:'0deg'}];
+const BELL=[{rotate:'0deg'},{rotate:'-22deg'},{rotate:'22deg'},{rotate:'-22deg'},{rotate:'22deg'},{rotate:'0deg'}];
+const pressT=(s,t)=>A(s,t,.35,[{background:'#0F766E'},{background:'#115E59',offset:.3},{background:'#0F766E'}]);
+const pressW=(s,t,c='#F0FDFA')=>A(s,t,.35,[{background:'#fff'},{background:c,offset:.3},{background:'#fff'}]);
+const drop=(sel,t)=>A(sel,t,.5,[{opacity:0,translate:'0 -30px'},{opacity:1,translate:'0 0'}],{easing:BACK});
+const swapPhone=(t,mid)=>{A('#phone',t,.4,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -60px'}]);mid(t+.45);A('#phone',t+.5,.45,[{opacity:0,translate:'0 70px'},{opacity:1,translate:'0 0'}]);};
+const segOn=(s,t,c)=>A(s,t,.2,[{background:'rgba(0,0,0,0)',color:'#94A3B8'},{background:c,color:'#fff'}]);
+const segOff=(s,t,c)=>A(s,t,.2,[{background:c,color:'#fff'},{background:'rgba(0,0,0,0)',color:'#94A3B8'}]);
+
+// Intro
+A('#intro .logo',.2,.8,[{opacity:0,scale:.55},{opacity:1,scale:1}],{easing:BACK});
+A('#intro .word',.6,.6,[{opacity:0,translate:'0 34px'},{opacity:1,translate:'0 0'}]);
+A('#v2pill',1.0,.6,[{opacity:0,scale:.85},{opacity:1,scale:1}],{easing:BACK});
+A('#intro',2.8,.45,[{opacity:1,scale:1},{opacity:0,scale:.96}]);
+A('#b1',0,51,[{translate:'0 0'},{translate:'160px 260px'}],{easing:'linear'});
+A('#b2',0,51,[{translate:'0 0'},{translate:'-120px -200px'}],{easing:'linear'});
+A('#b3',0,51,[{translate:'0 0'},{translate:'200px -120px'}],{easing:'linear'});
+A('#phone',3.0,.7,[{opacity:0,translate:'0 150px'},{opacity:1,translate:'0 0'}]);
+
+// 00 rappel V1+V2
+cap(0,3.4,7.2);
+A('#me',3.6,.4,[{opacity:0,scale:0},{opacity:1,scale:1}],{easing:BACK});
+A('#me .halo',3.7,1.6,[{scale:.6,opacity:.6},{scale:2.6,opacity:0}],{iter:Infinity,easing:'ease-out'});
+['A','E','B','D','F','C'].forEach((k,i)=>A('#mk'+k,3.7+i*.07,.45,[{opacity:0,translate:'0 -30px'},{opacity:1,translate:'0 0'}],{easing:BACK}));
+A('#sheet',4.0,.5,[{translate:'0 360px'},{translate:'0 0'}]);
+A('#sos-btn',4.2,.4,[{opacity:0,scale:.5},{opacity:1,scale:1}],{easing:BACK});
+A('#m1',4.9,.01,[{opacity:0},{opacity:1}]);
+A('#wa',4.9,.4,[{translate:'0 830px'},{translate:'0 0'}]);
+A('#bl-bar',5.9,.01,[{width:'0%'},{width:'43%'}]);
+A('#blood',5.9,.4,[{translate:'0 830px'},{translate:'0 0'}]);
+A('#wa',6.4,.01,[{translate:'0 0'},{translate:'0 830px'}]);
+A('#blood',7.0,.4,[{translate:'0 0'},{translate:'0 830px'}]);
+
+// 01 recherche
+cap(1,7.4,12.6);
+F.show(7.6,250,520); F.go(7.8,'#search',.5); F.tap(8.35);
+A('#ms',8.5,.35,[{opacity:0,translate:'0 30px'},{opacity:1,translate:'0 0'}]);
+sheetUI(8.9,false,.01);
+A('#mkA,#mkB,#mkC,#mkD,#mkE,#mkF',8.9,.01,[{opacity:1},{opacity:0}]);
+caretOn('#ms-in',8.7,10.6);
+TYPERS.push({el:q('#ms-in'),text:'Amoxi',t0:8.9,t1:9.6,tc:18.6});
+A('#ms-recent',9.0,.25,[{opacity:1},{opacity:0}]);
+A('#ms-sug .ms-lab',9.2,.25,[{opacity:0},{opacity:1}]);
+document.querySelectorAll('#ms-sug .sgx').forEach((el,i)=>A(el,9.3+i*.1,.35,[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}]));
+F.go(9.9,'#sg1',.5); F.tap(10.55); pressW('#sg1',10.55);
+A('#ms',10.85,.3,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 0'}]);
+A('#mr',10.85,.3,[{opacity:0},{opacity:1}]);
+F.hide(10.9);
+['rk1','rk2','rk3','rk4'].forEach((k,i)=>drop('#'+k,11.1+i*.12));
+A('#mr .mr-sheet',11.3,.5,[{translate:'0 380px'},{translate:'0 0'}]);
+
+// 02 en stock
+cap(2,12.8,18.6);
+F.show(13.4,250,620); F.go(13.6,'#rk1',.55,0,-14); F.tap(14.25);
+A('#rk1',14.3,.5,[{scale:1},{scale:1.3},{scale:1.2}]);
+A('#rk1 .lbl',14.4,.3,[{opacity:0},{opacity:1}]);
+pressW('#mr .r1',14.3,'#F0FDF4');
+F.go(15.4,'#mr .r1 .rt',.5); F.go(16.3,'#mr .row:nth-child(2) .rt',.45); F.go(17.0,'#mr .row:nth-child(4) .rt',.45);
+F.hide(17.7);
+
+// 03 ordonnance
+cap(3,18.8,25.4);
+A('#mr',18.6,.3,[{opacity:1},{opacity:0}]);
+A('#ms-recent',18.6,.01,[{opacity:0},{opacity:1}]);
+A('#ms-sug .ms-lab,#ms-sug .sgx',18.6,.01,[{opacity:1},{opacity:0}]);
+A('#ms',18.6,.3,[{opacity:0,translate:'0 0'},{opacity:1,translate:'0 0'}]);
+F.show(19.0,250,640); F.go(19.2,'#ms-cam',.5); F.tap(19.75);
+A('#ms-cam',19.75,.35,[{scale:1},{scale:.97,offset:.3},{scale:1}]);
+A('#cam',19.95,.35,[{opacity:0},{opacity:1}]);
+F.go(20.5,'#shutter',.5); F.tap(21.05);
+A('#shutter',21.05,.3,[{scale:1},{scale:.88,offset:.4},{scale:1}]);
+A('#flash',21.1,.4,[{opacity:.95},{opacity:0}]);
+F.hide(21.1);
+A('#scanline',21.4,1.0,[{opacity:1,translate:'0 0'},{opacity:1,translate:'0 440px'}],{easing:INOUT});
+A('#scanline',22.4,.15,[{opacity:1},{opacity:0}]);
+['#rx1','#rx2','#rx3'].forEach((s,i)=>A(s,21.75+i*.22,.3,[{background:'rgba(204,251,241,0)'},{background:'rgba(204,251,241,1)'}]));
+A('#rx',22.5,.5,[{translate:'0 530px'},{translate:'0 0'}]);
+document.querySelectorAll('.rxm').forEach((el,i)=>A(el,22.8+i*.12,.35,[{opacity:0,translate:'-12px 0'},{opacity:1,translate:'0 0'}]));
+A('#rx-best',23.4,.5,[{scale:1},{scale:1.04},{scale:1}]);
+F.show(24.0,250,700); F.go(24.2,'#rx-best',.5);
+
+// 04 réservation
+cap(4,25.6,33.6);
+F.go(25.7,'#rx-res',.5); F.tap(26.25); pressT('#rx-res',26.25);
+A('#resv',26.45,.35,[{opacity:0},{opacity:1}]);
+A('#rv-spin',26.5,1.2,[{rotate:'0deg'},{rotate:'360deg'}],{iter:Infinity,easing:'linear'});
+F.hide(26.5);
+A('#ms,#cam',26.9,.01,[{opacity:1},{opacity:0}]);
+A('#rx',26.9,.01,[{translate:'0 0'},{translate:'0 530px'}]);
+swapPhone(27.4,t=>A('#pro',t,.01,[{opacity:0},{opacity:1}]));
+A('#pn1',28.3,.5,[{opacity:0,translate:'0 -40px'},{opacity:1,translate:'0 0'}],{easing:BACK});
+A('#phone',28.35,.6,WIG,{easing:'linear'});
+A('#pn-bell',28.35,.6,BELL,{easing:'linear'});
+A('#pn-ring',28.35,.9,[{opacity:.8,scale:.6},{opacity:0,scale:2}],{easing:'ease-out'});
+F.show(28.9,250,600); F.go(29.05,'#pn1',.45); F.tap(29.55);
+A('#proapp',29.75,.45,[{translate:'0 830px'},{translate:'0 0'}]);
+F.go(30.2,'#pa-ok',.45); F.tap(30.7); pressT('#pa-ok',30.7);
+fadeOut('#pa-btns',30.9,.2);
+A('#pa-done',31.0,.4,[{opacity:0,scale:.9},{opacity:1,scale:1}],{easing:BACK});
+A('#pa-new .new',31.0,.3,[{opacity:1},{opacity:0}]);
+A('#pa-new',31.0,.4,[{borderColor:'#0F766E'},{borderColor:'#BBF7D0'}]);
+A('.pa-bell i',31.0,.3,[{opacity:1},{opacity:0}]);
+F.hide(31.2);
+swapPhone(31.5,t=>{A('#pro',t,.01,[{opacity:1},{opacity:0}]);A('#rv-wait',t,.01,[{opacity:1},{opacity:0}]);A('#rv-ok',t,.01,[{opacity:0},{opacity:1}]);});
+A('#rv-ok .rv-ic',32.05,.55,[{scale:0},{scale:1}],{easing:BACK});
+A('#notif',32.4,.55,[{translate:'0 -150px'},{translate:'0 0'}],{easing:BACK});
+
+// 05 alerte retour en stock
+cap(5,33.8,39.4);
+A('#notif',33.6,.35,[{translate:'0 0'},{translate:'0 -150px'}]);
+A('#resv',33.9,.3,[{opacity:1},{opacity:0}]);
+A('#mr2',33.9,.3,[{opacity:0},{opacity:1}]);
+['m2k1','m2k2','m2k3','m2k4'].forEach((k,i)=>drop('#'+k,34.1+i*.1));
+A('#mr2 .mr-sheet',34.3,.5,[{translate:'0 380px'},{translate:'0 0'}]);
+F.show(35.2,250,600); F.go(35.4,'#al-btn',.5); F.tap(35.95); pressT('#al-btn',35.95);
+fadeOut('#al-btn',36.15,.2);
+A('#al-on',36.2,.4,[{opacity:0,scale:.92},{opacity:1,scale:1}],{easing:BACK});
+A('#al-bell',36.5,.6,BELL,{easing:'linear'});
+F.hide(36.6);
+
+// 06 côté pharmacie : stock
+cap(6,39.6,46.4);
+swapPhone(39.4,t=>{A('#pro',t,.01,[{opacity:0},{opacity:1}]);A('#stock',t,.01,[{translate:'0 830px'},{translate:'0 0'}]);});
+F.show(40.6,250,600); F.go(40.8,'#s-amox-o',.45); F.tap(41.3);
+segOff('#s-amox-g',41.4,'#16A34A'); segOn('#s-amox-o',41.4,'#F97316');
+A('#toast1',41.5,.3,[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}]);
+A('#toast1',42.4,.25,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 0'}]);
+F.go(42.3,'#s-metro-g',.5); F.tap(42.95);
+segOff('#s-metro-x',43.05,'#94A3B8'); segOn('#s-metro-g',43.05,'#16A34A');
+A('#toast2',43.15,.3,[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}]);
+F.hide(43.6);
+swapPhone(44.0,t=>{
+  A('#pro',t,.01,[{opacity:1},{opacity:0}]);
+  A('#m2k1 .pin',t,.01,[{background:'#94A3B8'},{background:'#16A34A'}]);
+  A('#m2-ic1',t,.01,[{background:'#F1F5F9',color:'#94A3B8'},{background:'#F0FDF4',color:'#16A34A'}]);
+  A('#m2-s1a',t,.01,[{opacity:1},{opacity:0}]); A('#m2-s1b',t,.01,[{opacity:0},{opacity:1}]);
+});
+A('#notif2',44.95,.55,[{translate:'0 -150px'},{translate:'0 0'}],{easing:BACK});
+A('#phone',45.0,.6,WIG,{easing:'linear'});
+A('#m2k1',45.1,.5,[{scale:1},{scale:1.35},{scale:1.2}]);
+
+// Outro
+A('#phone',46.6,.45,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 80px'}]);
+A('#outro .logo',47.0,.8,[{opacity:0,scale:.55},{opacity:1,scale:1}],{easing:BACK});
+A('#outro .word',47.4,.6,[{opacity:0,translate:'0 34px'},{opacity:1,translate:'0 0'}]);
+A('#outro .tag',47.7,.6,[{opacity:0,translate:'0 22px'},{opacity:1,translate:'0 0'}]);
+A('#outro .pill',48.1,.6,[{opacity:0,scale:.85},{opacity:1,scale:1}],{easing:BACK});
+A('#outro .made',48.5,.6,[{opacity:0},{opacity:1}]);
+
+// ---------- render ----------
+const DURATION=51;
+window.render=function(t){
+  for(const a of TL) a.currentTime=t*1000;
+  q('#statusbar > span').textContent=t<7.3?'9:41':'10:24';
+  for(const o of TYPERS){
+    const L=o.text.length; let n=t<o.t0?0:t>=o.t1?L:Math.min(L,Math.floor((t-o.t0)/(o.t1-o.t0)*L)+1);
+    if(o.tc&&t>=o.tc) n=0;
+    o.el.querySelector('.val').textContent=o.text.slice(0,n);
+    o.el.querySelector('.ph').style.display=n?'none':'';
+  }
+};
+window.DURATION=DURATION;
+if(!location.search.includes('render')){
+  const p=new URLSearchParams(location.search); let t0=performance.now()-(+(p.get('t')||0))*1000;
+  const loop=()=>{render(((performance.now()-t0)/1000)%DURATION);requestAnimationFrame(loop)};loop();
+} else render(0);
+</script>
+</body>
+</html>
